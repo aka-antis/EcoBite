@@ -16,10 +16,14 @@ export default function AdminDashboard({
   user,
   onRequireAdminLogin,
   onPlatformChanged,
+  onBackToMarketplace,
+  onLogout,
 }: {
   user: AuthUser | null;
   onRequireAdminLogin: () => void;
   onPlatformChanged: () => void;
+  onBackToMarketplace?: () => void;
+  onLogout?: () => void;
 }) {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [query, setQuery] = useState('');
@@ -43,7 +47,7 @@ export default function AdminDashboard({
 
   if (!user || user.role !== 'ADMIN') {
     return (
-      <ManagementLayout role="Administrator">
+      <ManagementLayout role="Administrator" onBackToMarketplace={onBackToMarketplace} onLogout={onLogout}>
         <div className="mx-auto max-w-xl px-6 py-20 text-center">
           <h2 className="text-2xl font-extrabold">Admin Portal Requires Administrator Sign-In</h2>
           <p className="my-4 text-sm text-muted-foreground">

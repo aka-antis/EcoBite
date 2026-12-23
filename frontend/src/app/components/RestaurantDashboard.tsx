@@ -18,10 +18,14 @@ export default function RestaurantDashboard({
   user,
   onRequireBusinessLogin,
   onListingsChanged,
+  onBackToMarketplace,
+  onLogout,
 }: {
   user: AuthUser | null;
   onRequireBusinessLogin: () => void;
   onListingsChanged: () => void;
+  onBackToMarketplace?: () => void;
+  onLogout?: () => void;
 }) {
   const [analytics, setAnalytics] = useState<RestaurantAnalytics | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -61,7 +65,7 @@ export default function RestaurantDashboard({
 
   if (!user || user.role !== 'BUSINESS') {
     return (
-      <ManagementLayout role="Restaurant">
+      <ManagementLayout role="Restaurant" onBackToMarketplace={onBackToMarketplace} onLogout={onLogout}>
         <div className="mx-auto max-w-xl px-6 py-20 text-center">
           <h2 className="text-2xl font-extrabold">Business Portal Requires Restaurant Sign-In</h2>
           <p className="my-4 text-sm text-muted-foreground">
