@@ -1,0 +1,79 @@
+# Full Production-Style Architecture Stack (Slide 8):
+# Nginx + React -> Spring Boot REST API -> PostgreSQL+PostGIS, Redis Cache, RabbitMQ -> Prometheus & Grafana
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_DB: ecobite
+      POSTGRES_USER: ecobite
+      POSTGRES_PASSWORD: ecobite_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/src/main/resources/schema-postgres-postgis.sql:/docker-entrypoint-initdb.d/01-postgis.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecobite -d ecobite"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,rabbitmq
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ecobite
+      SPRING_DATASOURCE_USERNAME: ecobite
+      SPRING_DATASOURCE_PASSWORD: ecobite_secret
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+
+  web:
+    build: ./frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - backend
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:

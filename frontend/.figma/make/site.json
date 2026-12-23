@@ -1,0 +1,10 @@
+{
+  "description": "Connect with local restaurants and stores to purchase surplus food at discounted prices, helping users save money while reducing food waste.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
