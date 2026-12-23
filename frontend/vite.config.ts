@@ -3,6 +3,8 @@ import path from 'path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 
+const backendUrl = process.env.VITE_BACKEND_URL || 'http://localhost:8080';
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -14,11 +16,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: backendUrl,
         changeOrigin: true,
       },
       '/actuator': {
-        target: 'http://localhost:8080',
+        target: backendUrl,
         changeOrigin: true,
       },
     },
